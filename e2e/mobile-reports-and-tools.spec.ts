@@ -148,11 +148,12 @@ test("contains wide report tables and preserves accounting figures on phones", a
   ).toContainText(/120\.00/);
   await assertTableFits(page, true);
 
-  await page.goto("/financial-reports/balance-sheet");
+  // The fixture leaves its invoice and bill unpaid, so use accrual basis.
+  await page.goto("/financial-reports/balance-sheet?basis=accrual");
   await expect(page.getByTestId(/^balance-sheet-row--/).first()).toBeVisible();
   await assertTableFits(page);
   await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("/financial-reports/profit-loss-sheet");
+  await page.goto("/financial-reports/profit-loss-sheet?basis=accrual");
   await expect(page.getByTestId(/^profit-loss-row--/).first()).toBeVisible();
   await assertTableFits(page);
 });
