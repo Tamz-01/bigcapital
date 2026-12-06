@@ -1,22 +1,35 @@
+import moment from 'moment';
 import React from 'react';
-import { RealizedGainOrLossLoadingBar } from './components';
+import { useGeneralLedgerQuery } from '../GeneralLedger/common';
+import { GeneralLedgerSheetLoadingBar } from '../GeneralLedger/components';
+import { GeneralLedgerPdfDialog } from '../GeneralLedger/dialogs/GeneralLedgerPdfDialog';
+import { TransactionDetailDrawers } from '../TransactionDetailDrawers';
 import { RealizedGainOrLossActionsBar } from './RealizedGainOrLossActionsBar';
 import { RealizedGainOrLossHeader } from './RealizedGainOrLossHeader';
 import { RealizedGainOrLossProvider } from './RealizedGainOrLossProvider';
-import { WithRealizedGainOrLossActionsProps } from './withRealizedGainOrLossActions';
+import { RealizedGainOrLossTable } from './RealizedGainOrLossTable';
+import { withRealizedGainOrLossActions } from './withRealizedGainOrLossActions';
+import type { WithRealizedGainOrLossActionsProps } from './withRealizedGainOrLossActions';
 import { FinancialStatement, DashboardPageContent } from '@/components';
+import { DialogsName } from '@/constants/dialogs';
 
-type RealizedGainOrLossProps = {
-  organizationName: string;
-} & Pick<
+type RealizedGainOrLossProps = Pick<
   WithRealizedGainOrLossActionsProps,
   'toggleRealizedGainOrLossFilterDrawer'
 >;
 
-function RealizedGainOrLoss({
+function RealizedGainOrLossContent({
   toggleRealizedGainOrLossFilterDrawer,
 }: RealizedGainOrLossProps) {
-  const handleFilterSubmit = (_filter: Record<string, unknown>) => {};
+  const { query, setLocationQuery } = useGeneralLedgerQuery();
+
+  const handleFilterSubmit = (filter: Record<string, unknown>) => {
+    setLocationQuery({
+      ...filter,
+      fromDate: moment(filter.fromDate as Date).format('YYYY-MM-DD'),
+      toDate: moment(filter.toDate as Date).format('YYYY-MM-DD'),
+    });
+  };
 
   React.useEffect(
     () => () => {
@@ -26,20 +39,28 @@ function RealizedGainOrLoss({
   );
 
   return (
-    <RealizedGainOrLossProvider>
+    <RealizedGainOrLossProvider query={query}>
       <RealizedGainOrLossActionsBar />
 
       <DashboardPageContent>
         <FinancialStatement>
           <RealizedGainOrLossHeader
-            pageFilter={{}}
+            pageFilter={query}
             onSubmitFilter={handleFilterSubmit}
           />
-          <RealizedGainOrLossLoadingBar />
+          <GeneralLedgerSheetLoadingBar />
+          <RealizedGainOrLossTable />
         </FinancialStatement>
       </DashboardPageContent>
+
+      <GeneralLedgerPdfDialog
+        dialogName={DialogsName.GeneralLedgerPdfPreview}
+      />
+      <TransactionDetailDrawers />
     </RealizedGainOrLossProvider>
   );
 }
 
-export { RealizedGainOrLoss };
+export const RealizedGainOrLoss = withRealizedGainOrLossActions(
+  RealizedGainOrLossContent,
+);

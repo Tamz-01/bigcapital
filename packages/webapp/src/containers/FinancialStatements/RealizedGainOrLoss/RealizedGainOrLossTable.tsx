@@ -1,18 +1,22 @@
+import { Callout, Intent } from '@blueprintjs/core';
 import React from 'react';
 import intl from 'react-intl-universal';
-import { FinancialSheet } from '@/components';
+import { GeneralLedgerBody } from '../GeneralLedger/GeneralLedgerBody';
+import { useGeneralLedgerContext } from '../GeneralLedger/GeneralLedgerProvider';
 
-interface RealizedGainOrLossTableProps {
-  companyName: string;
-}
+export function RealizedGainOrLossTable() {
+  const { isError } = useGeneralLedgerContext();
 
-export function RealizedGainOrLossTable({
-  companyName,
-}: RealizedGainOrLossTableProps) {
+  if (isError) {
+    return (
+      <Callout intent={Intent.DANGER}>
+        {intl
+          .get('realized_gain_or_loss.load_failed')
+          .d('Could not load the exchange gain or loss report.')}
+      </Callout>
+    );
+  }
   return (
-    <FinancialSheet
-      companyName={companyName}
-      sheetType={intl.get('realized_gain_or_loss.label')}
-    ></FinancialSheet>
+    <GeneralLedgerBody sheetType={intl.get('realized_gain_or_loss.label')} />
   );
 }
