@@ -1,37 +1,44 @@
+import { NonIdealState, Spinner } from '@blueprintjs/core';
 import React from 'react';
-import { FinancialReportPage } from '../FinancialReportPage';
+import intl from 'react-intl-universal';
+import { GeneralLedgerProvider } from '../GeneralLedger/GeneralLedgerProvider';
+import { DashboardPageContent } from '@/components';
+import { useAccounts } from '@/hooks/query';
 
-type RealizedGainOrLossContextValue = Record<string, unknown>;
-
-type RealizedGainOrLossProviderProps = {
-  filter?: Record<string, unknown>;
-  children?: React.ReactNode;
-};
-
-const RealizedGainOrLossContext = React.createContext<
-  RealizedGainOrLossContextValue | undefined
->(undefined);
-
-function RealizedGainOrLossProvider({
-  filter,
-  ...props
-}: RealizedGainOrLossProviderProps) {
-  const provider: RealizedGainOrLossContextValue = {};
-
-  return (
-    <FinancialReportPage name="realized-gain-loss">
-      <RealizedGainOrLossContext.Provider value={provider} {...props} />
-    </FinancialReportPage>
-  );
+interface RealizedGainOrLossProviderProps {
+  query: Record<string, unknown>;
+  children: React.ReactNode;
 }
 
-const useRealizedGainOrLossContext = (): RealizedGainOrLossContextValue => {
-  const ctx = React.useContext(RealizedGainOrLossContext);
-  if (!ctx)
-    throw new Error(
-      'useRealizedGainOrLossContext must be used within RealizedGainOrLossProvider',
-    );
-  return ctx;
-};
+export function RealizedGainOrLossProvider({
+  query,
+  children,
+}: RealizedGainOrLossProviderProps) {
+  const { data: accounts, isLoading } = useAccounts();
+  const account = accounts?.find((item) => item.slug === 'exchange-grain-loss');
 
-export { RealizedGainOrLossProvider, useRealizedGainOrLossContext };
+  if (isLoading || !account) {
+    return (
+      <DashboardPageContent>
+        {isLoading ? (
+          <Spinner />
+        ) : (
+          <NonIdealState
+            icon="error"
+            title={intl
+              .get('realized_gain_or_loss.account_unavailable')
+              .d('Exchange Gain or Loss account unavailable')}
+          />
+        )}
+      </DashboardPageContent>
+    );
+  }
+
+  return (
+    <GeneralLedgerProvider
+      query={{ ...query, basis: 'accrual', accountsIds: [account.id] }}
+    >
+      {children}
+    </GeneralLedgerProvider>
+  );
+}

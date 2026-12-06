@@ -5,6 +5,7 @@ import {
   IsBoolean,
   IsDateString,
   IsEnum,
+  IsInt,
   IsOptional,
   ValidateNested,
 } from 'class-validator';
@@ -62,7 +63,9 @@ export class GeneralLedgerQueryDto extends FinancialSheetBranchesQueryDto {
     required: false,
     type: [Number],
   })
+  @Type(() => Number)
   @IsArray()
+  @IsInt({ each: true })
   @IsOptional()
   accountsIds: number[];
 }

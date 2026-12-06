@@ -10,6 +10,7 @@ type GeneralLedgerContextValue = {
   generalLedger: UseGeneralLedgerSheetResult['data'];
   isFetching: boolean;
   isLoading: boolean;
+  isError: boolean;
   sheetRefresh: UseGeneralLedgerSheetResult['refetch'];
   httpQuery: Record<string, unknown>;
 };
@@ -39,6 +40,7 @@ function GeneralLedgerProvider({
     data: generalLedger,
     isFetching,
     isLoading,
+    isError,
     refetch,
   } = useGeneralLedgerSheet(httpQuery as GeneralLedgerTableQuery, {
     placeholderData: (previousData) => previousData,
@@ -49,6 +51,7 @@ function GeneralLedgerProvider({
     sheetRefresh: refetch,
     isFetching,
     isLoading,
+    isError,
     httpQuery,
   };
   return (

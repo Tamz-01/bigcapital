@@ -8,7 +8,7 @@ import { useCurrentOrganizationName } from '@/hooks/query';
 /**
  * General ledger body JSX.
  */
-function GeneralLedgerBodyJSX() {
+function GeneralLedgerBodyJSX({ sheetType }: { sheetType?: string }) {
   const organizationName = useCurrentOrganizationName();
   const { isLoading } = useGeneralLedgerContext();
 
@@ -17,7 +17,10 @@ function GeneralLedgerBodyJSX() {
       {isLoading ? (
         <FinancialSheetSkeleton />
       ) : (
-        <GeneralLedgerTable companyName={organizationName} />
+        <GeneralLedgerTable
+          companyName={organizationName}
+          sheetType={sheetType}
+        />
       )}
     </FinancialReportBody>
   );

@@ -19,6 +19,7 @@ import { defaultExpanderReducer, tableRowTypesToClassnames } from '@/utils';
 
 interface GeneralLedgerTableProps extends WithDrawerActionsProps {
   companyName: string;
+  sheetType?: string;
 }
 
 /**
@@ -26,6 +27,7 @@ interface GeneralLedgerTableProps extends WithDrawerActionsProps {
  */
 function GeneralLedgerTableInner({
   companyName,
+  sheetType = intl.get('general_ledger_sheet'),
 
   // #withDrawerActions
   openDrawer,
@@ -53,7 +55,7 @@ function GeneralLedgerTableInner({
   return (
     <FinancialSheet
       companyName={companyName}
-      sheetType={intl.get('general_ledger_sheet')}
+      sheetType={sheetType}
       dateText={meta?.formattedDateRange ?? meta?.formattedAsDate}
       fullWidth={true}
     >

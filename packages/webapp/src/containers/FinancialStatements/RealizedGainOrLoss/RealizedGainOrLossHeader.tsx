@@ -55,7 +55,6 @@ function RealizedGainOrLossHeaderInner({
       .min(Yup.ref('fromDate'))
       .required()
       .label(intl.get('toDate')),
-    displayColumnsType: Yup.string(),
   });
 
   const handleSubmit = (
@@ -77,6 +76,7 @@ function RealizedGainOrLossHeaderInner({
       drawerProps={{ onClose: handleDrawerClose }}
     >
       <Formik
+        enableReinitialize
         initialValues={initialValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}

@@ -5,24 +5,19 @@ import {
   Classes,
   Popover,
   PopoverInteractionKind,
-  Position,
 } from '@blueprintjs/core';
 import classNames from 'classnames';
 import * as FF from 'fp-ts/function';
 import React from 'react';
+import { GeneralLedgerSheetExportMenu } from '../GeneralLedger/components';
+import { useGeneralLedgerContext } from '../GeneralLedger/GeneralLedgerProvider';
 import { withRealizedGainOrLoss } from './withRealizedGainOrLoss';
-import {
-  withRealizedGainOrLossActions,
-  WithRealizedGainOrLossActionsProps,
-} from './withRealizedGainOrLossActions';
+import { withRealizedGainOrLossActions } from './withRealizedGainOrLossActions';
+import type { WithRealizedGainOrLossActionsProps } from './withRealizedGainOrLossActions';
 import { DashboardActionsBar, FormattedMessage as T, Icon } from '@/components';
-import NumberFormatDropdown from '@/components/NumberFormatDropdown';
-import { saveInvoke } from '@/utils';
-
-interface RealizedGainOrLossActionsBarOwnProps {
-  numberFormat?: Record<string, unknown>;
-  onNumberFormatSubmit?: (values: Record<string, unknown>) => void;
-}
+import { DialogsName } from '@/constants/dialogs';
+import { withDialogActions } from '@/containers/Dialog/withDialogActions';
+import type { WithDialogActionsProps } from '@/containers/Dialog/withDialogActions';
 
 type RealizedGainOrLossActionsBarProps = {
   isFilterDrawerOpen: boolean;
@@ -30,81 +25,53 @@ type RealizedGainOrLossActionsBarProps = {
   WithRealizedGainOrLossActionsProps,
   'toggleRealizedGainOrLossFilterDrawer'
 > &
-  RealizedGainOrLossActionsBarOwnProps;
+  WithDialogActionsProps;
 
 function RealizedGainOrLossActionsBarInner({
   isFilterDrawerOpen,
   toggleRealizedGainOrLossFilterDrawer,
-  numberFormat,
-  onNumberFormatSubmit,
+  openDialog,
 }: RealizedGainOrLossActionsBarProps) {
-  const handleFilterToggleClick = () => {
-    toggleRealizedGainOrLossFilterDrawer();
-  };
-
-  const handleRecalculateReport = () => {};
-
-  const handleNumberFormatSubmit = (values: Record<string, unknown>) =>
-    saveInvoke(onNumberFormatSubmit, values);
+  const { sheetRefresh } = useGeneralLedgerContext();
 
   return (
     <DashboardActionsBar>
       <NavbarGroup>
         <Button
           className={classNames(Classes.MINIMAL, 'button--gray-highlight')}
-          text={<T id={'recalc_report'} />}
-          onClick={handleRecalculateReport}
+          text={<T id="recalc_report" />}
+          onClick={() => sheetRefresh()}
           icon={<Icon icon="refresh-16" iconSize={16} />}
         />
-
         <NavbarDivider />
-
         <Button
           className={classNames(Classes.MINIMAL, 'button--table-views')}
           icon={<Icon icon="cog-16" iconSize={16} />}
           text={
-            isFilterDrawerOpen ? (
-              <T id={'hide_customizer'} />
-            ) : (
-              <T id={'customize_report'} />
-            )
-          }
-          onClick={handleFilterToggleClick}
-          active={isFilterDrawerOpen}
-        />
-
-        <NavbarDivider />
-        <Popover
-          content={
-            <NumberFormatDropdown
-              numberFormat={numberFormat}
-              onSubmit={handleNumberFormatSubmit}
-              submitDisabled={false}
+            <T
+              id={isFilterDrawerOpen ? 'hide_customizer' : 'customize_report'}
             />
           }
-          minimal={true}
-          interactionKind={PopoverInteractionKind.CLICK}
-          position={Position.BOTTOM_LEFT}
-        >
-          <Button
-            className={classNames(Classes.MINIMAL, 'button--filter')}
-            text={<T id={'format'} />}
-            icon={<Icon icon="numbers" width={23} height={16} />}
-          />
-        </Popover>
-
+          onClick={() => toggleRealizedGainOrLossFilterDrawer()}
+          active={isFilterDrawerOpen}
+        />
         <NavbarDivider />
-
         <Button
           className={Classes.MINIMAL}
           icon={<Icon icon="print-16" iconSize={16} />}
-          text={<T id={'print'} />}
+          text={<T id="print" />}
+          onClick={() => openDialog(DialogsName.GeneralLedgerPdfPreview)}
         />
-        <Button
-          className={Classes.MINIMAL}
-          icon={<Icon icon="file-export-16" iconSize={16} />}
-          text={<T id={'export'} />}
-        />
+        <Popover
+          content={<GeneralLedgerSheetExportMenu />}
+          interactionKind={PopoverInteractionKind.CLICK}
+        >
+          <Button
+            className={Classes.MINIMAL}
+            icon={<Icon icon="file-export-16" iconSize={16} />}
+            text={<T id="export" />}
+          />
+        </Popover>
       </NavbarGroup>
     </DashboardActionsBar>
   );
@@ -112,6 +79,7 @@ function RealizedGainOrLossActionsBarInner({
 
 export const RealizedGainOrLossActionsBar = FF.pipe(
   RealizedGainOrLossActionsBarInner,
+  withDialogActions,
   withRealizedGainOrLossActions,
   withRealizedGainOrLoss(({ realizedGainOrLossDrawerFilter }) => ({
     isFilterDrawerOpen: realizedGainOrLossDrawerFilter,
