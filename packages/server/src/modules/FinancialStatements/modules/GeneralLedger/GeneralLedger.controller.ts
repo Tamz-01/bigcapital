@@ -16,6 +16,10 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import {
+  ForeignCurrencyBalances,
+  ForeignCurrencyBalancesQuery,
+} from './ForeignCurrencyBalances';
 import { GeneralLedgerApplication } from './GeneralLedgerApplication';
 import { AcceptType } from '@/constants/accept-type';
 import { NumberFormatQueryDto } from '@/modules/BankingTransactions/dtos/NumberFormatQuery.dto';
@@ -44,7 +48,17 @@ import { ReportsAction } from '../../types/Report.types';
 export class GeneralLedgerController {
   constructor(
     private readonly generalLedgerApplication: GeneralLedgerApplication,
+    private readonly foreignCurrencyBalances: ForeignCurrencyBalances,
   ) {}
+
+  @Get('foreign-currency-balances')
+  @RequirePermission(ReportsAction.READ_GENERAL_LEDGET, AbilitySubject.Report)
+  @ApiOperation({
+    summary: 'Read accrual foreign-currency balances at a reporting date',
+  })
+  getForeignCurrencyBalances(@Query() query: ForeignCurrencyBalancesQuery) {
+    return this.foreignCurrencyBalances.asOf(query.asDate);
+  }
 
   @Get()
   @RequirePermission(ReportsAction.READ_GENERAL_LEDGET, AbilitySubject.Report)

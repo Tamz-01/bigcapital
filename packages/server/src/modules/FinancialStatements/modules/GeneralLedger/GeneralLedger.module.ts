@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ForeignCurrencyBalances } from './ForeignCurrencyBalances';
 import { GeneralLedgerRepository } from './GeneralLedgerRepository';
 import { GeneralLedgerApplication } from './GeneralLedgerApplication';
 import { GeneralLedgerPdf } from './GeneralLedgerPdf';
@@ -14,6 +15,7 @@ import { TenancyModule } from '@/modules/Tenancy/Tenancy.module';
 @Module({
   imports: [TenancyModule, FinancialSheetCommonModule, AccountsModule],
   providers: [
+    ForeignCurrencyBalances,
     GeneralLedgerRepository,
     GeneralLedgerApplication,
     GeneralLedgerPdf,
